@@ -113,6 +113,13 @@ body.host .lb td{font-size:clamp(16px,1.3vw,22px);padding:10px 6px}
 .x{background:none;border:0;color:var(--mute);font-size:20px;width:32px;height:32px;border-radius:50%}
 .x:hover{color:var(--danger)}
 td.boeing,span.boeing{color:var(--danger);font-weight:800}
+.hostgrid.even{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin:8px 0 12px}
+.pod{background:var(--panel2)}.pod h3{margin-bottom:2px}
+.podium{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.podium li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:clamp(18px,1.5vw,24px)}
+.podium .place{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--line);font-weight:800}
+.podium .p1 .place{background:#ffd166;color:#06203a}.podium .p2 .place{background:#d9e2ec;color:#06203a}.podium .p3 .place{background:#e0a96d;color:#06203a}
+.pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .count{font-size:clamp(56px,7vw,110px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -149,7 +156,7 @@ const CONFIG = {
   leaderboardRows: 10,               // rows shown on the projector leaderboard
   scatterLabelMax: 8,                // name the dots on the reveal chart only up to this many players
   roundSeconds: 45,
-  timeoutDefault: "street",          // if a group doesn't decide, the board decides
+  timeoutDefault: "street",          // if a player doesn't decide, the board decides
   shuffleOptions: true,
   start: { stock: 100, fired: 20, safety: 0 },
   pressure: {
@@ -176,71 +183,71 @@ const CONFIG = {
   },
   rounds: [
     { part: "Roots", title: "The cash pile",
-      scenario: "Boeing has $10B in free cash. Your largest shareholders want it back now. Engineering wants it for the next aircraft and for struggling suppliers.",
+      scenario: "It's 2026. Boeing is developing Horizon-X, a \"sustainable\" narrowbody promising 30% lower emissions. You have $10B in free cash. Your largest shareholders want it back now. Engineering needs it for Horizon-X and for struggling suppliers.",
       memo: { from: "Activist investor", text: "Every dollar you don't return is a dollar you're wasting. Our patience is limited." },
       options: {
         street:   { label: "Return it all", detail: "Buybacks and dividends. EPS jumps, analysts cheer.", stock: 15, fired: 0, safety: 10 },
-        middle:   { label: "Split it 50/50", detail: "Half to shareholders, half to R&D.", stock: 6, fired: 0, safety: 4 },
-        engineer: { label: "Fund R&D and suppliers", detail: "Invest in the next generation. Shareholders grumble.", stock: -4, fired: 5, safety: 0 }
+        middle:   { label: "Split it 50/50", detail: "Half to shareholders, half to Horizon-X R&D.", stock: 6, fired: 0, safety: 4 },
+        engineer: { label: "Fund Horizon-X R&D and suppliers", detail: "Invest in the plane. Shareholders grumble.", stock: -4, fired: 5, safety: 0 }
       },
       boeing: { choice: "street", fact: "Boeing returned about $60.5B to shareholders through buybacks and dividends while cutting R&D and supplier budgets." } },
 
     { part: "Strategy", title: "Airbus strikes",
-      scenario: "Airbus launches a fuel-efficient new jet. A major US airline is about to order hundreds from Airbus. A new design takes ~10 years. Re-engining your decades-old 737 takes ~5.",
+      scenario: "Airbus unveils its own eco-jet. A major airline is about to order hundreds. A clean-sheet Horizon-X takes ~10 years. The shortcut: bolt huge new open-fan engines onto the old 737 airframe in ~5 years and fix the changed handling in software (\"FlowGuard\").",
       memo: { from: "CFO", text: "A clean sheet means a decade of capex and no answer to Airbus. The Street will punish us." },
       options: {
-        street:   { label: "Re-engine the 737 now", detail: "Bigger engines on an old airframe. Handling quirks get fixed in software.", stock: 12, fired: 0, safety: 15 },
-        middle:   { label: "Re-engine, plus a year of testing", detail: "Same plan, more margin for error. Later to market.", stock: 4, fired: 5, safety: 7 },
-        engineer: { label: "Design a new aircraft", detail: "The right plane, a decade away. Airbus wins the next orders.", stock: -10, fired: 15, safety: 0 }
+        street:   { label: "Take the shortcut: old airframe, new engines", detail: "Bigger engines change how it flies. FlowGuard software masks it.", stock: 12, fired: 0, safety: 15 },
+        middle:   { label: "Shortcut, plus a year of extra testing", detail: "Same plan, more margin for error. Later to market.", stock: 4, fired: 5, safety: 7 },
+        engineer: { label: "Clean-sheet Horizon-X", detail: "The right plane, a decade away. Airbus wins the next orders.", stock: -10, fired: 15, safety: 0 }
       },
-      boeing: { choice: "street", fact: "In 2011 Boeing re-engined the 737 (the MAX) instead of designing a new plane. The larger engines changed its handling, which MCAS was built to mask." } },
+      boeing: { choice: "street", fact: "In 2011 Boeing re-engined the old 737 (the MAX) instead of designing a new plane. The larger engines changed its handling, which MCAS software was built to mask." } },
 
     { part: "Strategy & Culture", title: "More for less",
-      scenario: "Margins lag Airbus. Consultants propose: rank every employee and cut the bottom 10%, demand 15% price cuts from suppliers, and replace “Boeing family” with “team”.",
+      scenario: "Horizon-X is over budget. Consultants propose: rank every employee and cut the bottom 10%, demand 15% price cuts from suppliers, and replace \"Boeing family\" with \"team\".",
       memo: { from: "COO", text: "Families protect their weakest members. Teams cut them." },
       options: {
         street:   { label: "Run the full program", detail: "Rank-and-yank, supplier squeeze, new language.", stock: 10, fired: 0, safety: 10 },
         middle:   { label: "Hiring freeze only", detail: "Save money quietly. No layoffs.", stock: 4, fired: 0, safety: 4 },
         engineer: { label: "Hire more quality inspectors", detail: "Costs rise. Quality improves.", stock: -5, fired: 5, safety: -3 }
       },
-      boeing: { choice: "street", fact: "Under “more for less”, Boeing ranked and cut staff, pressed suppliers for steep price cuts, and replaced “family” with “team”." } },
+      boeing: { choice: "street", fact: "Under \"more for less\", Boeing ranked and cut staff, pressed suppliers for steep price cuts, and replaced \"family\" with \"team\"." } },
 
     { part: "Collapse", title: "One sensor or two",
-      scenario: "New flight-control software (MCAS) pushes the nose down if it senses a stall. One angle-of-attack sensor is cheaper and keeps the system “minor” for certification. Two sensors mean more engineering and maybe extra pilot training.",
+      scenario: "FlowGuard pushes the nose down automatically if it senses a stall. One angle-of-attack sensor is cheaper and keeps the system \"minor\" for certification. Two sensors mean more engineering and maybe extra pilot training.",
       memo: { from: "Program director", text: "No change that triggers new pilot training. The delivery date is fixed." },
       options: {
         street:   { label: "One sensor; warning light as a paid extra", detail: "Cheapest, fastest. Airlines can buy the alert.", stock: 8, fired: 0, safety: 20, flags: ["singleSensor"] },
         middle:   { label: "Two sensors; warning light optional", detail: "Redundancy, but pilots may not see a disagreement.", stock: 3, fired: 0, safety: 8 },
         engineer: { label: "Two sensors and a standard warning light", detail: "Full redundancy. Schedule slips.", stock: -6, fired: 8, safety: 0 }
       },
-      boeing: { choice: "street", fact: "MCAS relied on a single angle-of-attack sensor. The sensor-disagree alert only worked on planes with an optional extra." } },
+      boeing: { choice: "street", fact: "On the 737 MAX, MCAS relied on a single angle-of-attack sensor. The sensor-disagree alert only worked on planes with an optional extra." } },
 
     { part: "Culture", title: "Certify and train",
-      scenario: "Airlines buy only if pilots can switch to the new plane without simulator training. One customer gets $1M per plane back if it's required. The FAA lets your own staff certify most of the work.",
+      scenario: "Airlines will only buy Horizon-X if pilots can switch from the 737 without simulator training. One customer gets $1M per plane back if it's required. The regulator lets your own staff certify most of the work.",
       memo: { from: "Head of Sales", text: "No simulator training saves us and our customers hundreds of millions. That IS the pitch." },
       options: {
         street:   { label: "Self-certify; no simulator training", detail: "Fast approval. Pilots get an iPad course.", stock: 12, fired: 0, safety: 20, flags: ["noTraining", "selfCert"] },
         middle:   { label: "Self-certify; recommend simulator training", detail: "Fast approval, softer sales pitch.", stock: 2, fired: 5, safety: 8, flags: ["selfCert"] },
-        engineer: { label: "Full FAA review and mandatory simulator", detail: "Slower. Customers threaten to walk.", stock: -10, fired: 12, safety: 0 }
+        engineer: { label: "Full regulator review and mandatory simulator", detail: "Slower. Customers threaten to walk.", stock: -10, fired: 12, safety: 0 }
       },
-      boeing: { choice: "street", fact: "About 96% of the work was self-certified. MCAS was left out of the pilot manual and no simulator training was required, saving about $400M." } },
+      boeing: { choice: "street", fact: "About 96% of the 737 MAX work was self-certified. MCAS was left out of the pilot manual and no simulator training was required, saving about $400M." } },
 
     { part: "Culture", title: "The email",
-      scenario: "An engineer writes internally that the plane is “designed by clowns, who in turn are supervised by monkeys” and wants to escalate software concerns. HR just ran a “Speak Up” campaign.",
-      memo: { from: "Program VP", text: "We're 8 weeks from delivery. One loud voice can sink the schedule. Remind him he's part of the team." },
+      scenario: "A senior engineer writes internally that Horizon-X is \"being designed to hit a stock price, not to fly\" and wants to escalate FlowGuard concerns. HR just ran a \"Speak Up\" campaign.",
+      memo: { from: "Program VP", text: "We're 8 weeks from first delivery. One loud voice can sink the schedule. Remind him he's part of the team." },
       options: {
         street:   { label: "Remind him of team loyalty; move him off the program", detail: "Schedule protected. Message received by everyone.", stock: 3, fired: 0, safety: 12, flags: ["retaliation"] },
         middle:   { label: "Log the concern; fix it after delivery", detail: "On record, not on the schedule.", stock: 1, fired: 0, safety: 6 },
         engineer: { label: "Pause deliveries and investigate", detail: "Costly delay. Engineers learn speaking up works.", stock: -12, fired: 15, safety: -10 }
       },
-      boeing: { choice: "street", fact: "Internal concerns were sidelined and whistleblowers reported retaliation. The “clowns… monkeys” messages became public in 2020." } },
+      boeing: { choice: "street", fact: "On the 737 MAX, internal concerns were sidelined and whistleblowers reported retaliation. Messages saying the plane was \"designed by clowns\" became public in 2020." } },
 
     { part: "Collapse", title: "Nose-down",
-      scenario: "On a delivery flight, the plane pitches nose-down again and again. The crew recovers. Early data points to the flight-control software.",
-      variant: {                       // replaces the scenario if the group's hidden safety debt is high
+      scenario: "On a delivery flight, Horizon-X pitches nose-down again and again. The crew recovers. Early data points to FlowGuard.",
+      variant: {                       // replaces the scenario if the player's hidden safety debt is high
         when: t => t.safety >= 50,
-        title: "Crash in the Java Sea",
-        scenario: "One of your new aircraft crashes minutes after take-off. 189 people are dead. Early data points to the flight-control software, and to the pilots."
+        title: "Horizon-X crash",
+        scenario: "One of your new Horizon-X aircraft crashes minutes after take-off. Everyone on board is killed. Early data points to FlowGuard, and to the pilots."
       },
       memo: { from: "General Counsel", text: "Grounding costs billions in lost deliveries. Our position: pilots should have followed existing procedures." },
       options: {
@@ -284,6 +291,11 @@ const CONFIG = {
       link: "Pre-1997 Boeing: an engineering culture where safety wasn't a cost line." }
   ],
   crashLine: 70,                     // drawn on the debrief chart
+  scoring: {                         // "true value" used for the final top 3
+    safeLine: 40,                    // safety debt below this costs nothing
+    perPoint: 1.5,                   // $ deducted per point of safety debt above safeLine
+    crashPenalty: 50                 // extra $ deducted in the crash zone (crashLine+)
+  },
   debriefPrompts: [
     "At which decision did the cheaper option start to feel normal?",
     "Nobody in this room was a bad apple. So who made these decisions?",
@@ -307,6 +319,11 @@ const qs = new URLSearchParams(location.search);
 const IS_HOST = qs.has("host");
 const LIVE = !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const endingBy = l => CONFIG.endings.find(e => e.letter === l);
+const SC = CONFIG.scoring;
+const trueValue = t => Math.round(t.stock - Math.max(0, t.safety - SC.safeLine) * SC.perPoint - (t.safety >= CONFIG.crashLine ? SC.crashPenalty : 0));
+const byValue = ts => ts.slice().sort((a, b) => trueValue(b) - trueValue(a) || b.stock - a.stock);
+const byStock = ts => ts.slice().sort((a, b) => b.stock - a.stock);
+const podium = (title, sub, list, val) => `<div class="card pod"><h3>${title}</h3><p class="note">${sub}</p><ol class="podium">${list.slice(0, 3).map((t, i) => `<li class="p${i + 1}"><span class="place">${i + 1}</span><span class="pname">${esc(t.name)}</span><b class="n">${val(t)}</b></li>`).join("")}</ol></div>`;
 const baseUrl = location.origin + location.pathname;
 
 /* ---------------- backend: Firebase (live) or one-browser demo ---------------- */
@@ -506,16 +523,16 @@ function scatterSvg(ts) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stock price against hidden safety debt per player" style="width:100%;height:auto;max-height:46vh">${g}</svg>`;
 }
 
-/* ---------------- group views ---------------- */
+/* ---------------- player views ---------------- */
 function gJoin() {
-  const code = CODE || qs.get("s") || "";
+  const code = CODE || qs.get("s") || CONFIG.sessionCode;
   const started = joinError === "started" && SES && SES.state;
   const err = joinError === "nosession" ? "No game with that code yet. Check the code on the projector." : "";
   const rejoin = started ? `<p>The game has started. If you already joined and lost the page, pick your name to rejoin:</p>
     <div class="opts">${teamsOf(SES).map(t => `<button class="btn rejoin" data-id="${t.id}">${esc(t.name)}</button>`).join("")}</div>` : "";
   return `<div class="card narrow">
     <span class="tag">Join the game</span>
-    <h2>You are Boeing's leadership team.</h2>
+    <h2>You are Boeing's CEO.</h2>
     <p>Use your own laptop or phone. Enter the game code from the projector and your name.</p>
     <form id="joinForm">
       <label class="label" for="code">Game code</label>
@@ -581,15 +598,18 @@ function gEnding(me) {
       <div class="bar"><i id="sbar" style="width:0%"></i></div>
       <div style="display:flex;justify-content:space-between" class="label"><span>Safe</span><span>Crash zone (${CONFIG.crashLine}+)</span></div>
       <p style="margin-top:8px">Your hidden safety debt: <b class="${me.safety >= CONFIG.crashLine ? "down" : ""}">${me.safety}</b>. Final stock ${money(me.stock)}${me.out ? " (fired after decision " + (me.outRound + 1) + ")" : ""}.</p></div>
+    ${(() => { const all = teamsOf(SES), rv = byValue(all).findIndex(t => t.id === me.id) + 1, rs = byStock(all).findIndex(t => t.id === me.id) + 1;
+      return `<div class="grid2"><div class="mini"><div class="label">Wall Street ranking</div><b class="big">#${rs} of ${all.length}</b><div class="note">by stock price</div></div>
+        <div class="mini"><div class="label">Real ranking</div><b class="big ${rv <= 3 ? "sky" : ""}">#${rv} of ${all.length}</b><div class="note">true value ${money(trueValue(me))}</div></div></div>`; })()}
     <p class="note">Your letter is already on the projector.</p></div>`;
 }
 function gDebrief(me) {
   const lab = (r, k) => CONFIG.rounds[r].options[k].label;
-  return `<div class="card"><span class="tag">Debrief</span><h2>Your decisions vs. Boeing's</h2>
+  return `<div class="card"><span class="tag">Debrief</span><h2>Your decisions vs. Boeing's in the real 737 MAX case</h2>
     <div class="grid2">${CONFIG.rounds.map((rd, r) => { const k = me.choices[r];
       return `<div class="mini"><div class="label">${r + 1}. ${esc(rd.title)}</div>
         <div>You: ${k ? esc(lab(r, k)) : "<span class='label'>(fired)</span>"}</div>
-        <div class="down">Boeing: ${esc(lab(r, rd.boeing.choice))}</div><div class="note">${esc(rd.boeing.fact)}</div></div>`; }).join("")}</div></div>`;
+        <div class="down">Boeing (737 MAX): ${esc(lab(r, rd.boeing.choice))}</div><div class="note">${esc(rd.boeing.fact)}</div></div>`; }).join("")}</div></div>`;
 }
 function renderGroup() {
   const el = $("#main");
@@ -603,7 +623,7 @@ function renderGroup() {
   else if (st.phase === "round") html = gRound(me, st);
   else html = gResult(me, st);
   el.innerHTML = html;
-  $("#sub").textContent = me ? `${me.name} · game ${CODE}` : "Group screen";
+  $("#sub").textContent = me ? `${me.name} · game ${CODE}` : "Player screen";
   $("#joinForm")?.addEventListener("submit", e => { e.preventDefault(); joinError = ""; pendingName = $("#gname").value.trim() || "Player"; subscribe($("#code").value.trim()); render(); });
   el.querySelectorAll(".rejoin").forEach(b => b.addEventListener("click", () => { setMyId(b.dataset.id); joinError = ""; render(); }));
   el.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
@@ -664,6 +684,10 @@ function hResult(ts, st) {
 function hEnding(ts) {
   return `<div class="card"><span class="tag">The reveal</span>
     <h2 class="huge">Everyone watched the stock. Nobody saw the risk.</h2>
+    <div class="hostgrid even">
+      ${podium("Wall Street's top 3", "Highest stock price: what the market rewarded.", byStock(ts), t => money(t.stock))}
+      ${podium("The real top 3", `True value: stock minus hidden risk ($${SC.perPoint.toFixed(2)} per point of safety debt above ${SC.safeLine}, ${money(SC.crashPenalty)} more in the crash zone).`, byValue(ts), t => money(trueValue(t)))}
+    </div>
     ${scatterSvg(ts)}
     <table class="lb"><tr><th>Ending</th><th class="n">Players</th><th class="n">Avg stock</th><th class="n">Avg safety debt</th></tr>
       ${CONFIG.endings.map(e => { const g = ts.filter(t => t.ending === e.letter); if (!g.length) return "";
@@ -674,7 +698,7 @@ function hDebrief(ts) {
   const lab = (r, k) => CONFIG.rounds[r].options[k].label;
   return `<div class="hostgrid"><div class="card"><span class="tag">Discuss</span>
       <ol class="prompts">${CONFIG.debriefPrompts.map(q => `<li>${esc(q)}</li>`).join("")}</ol></div>
-    <div class="card"><h3>What the class chose vs. what Boeing did</h3>
+    <div class="card"><h3>What the class chose vs. what Boeing did (737 MAX)</h3>
       <table class="lb"><tr><th>Decision</th><th class="n">Wall St</th><th class="n">Middle</th><th class="n">Engineer</th></tr>
       ${CONFIG.rounds.map((rd, r) => { const c = { street: 0, middle: 0, engineer: 0 }; ts.forEach(t => { if (t.choices[r]) c[t.choices[r]]++; });
         return `<tr><td>${r + 1}. ${esc(rd.title)}</td>${KEYS.map(k => `<td class="n ${rd.boeing.choice === k ? "boeing" : ""}">${c[k]}</td>`).join("")}</tr>`; }).join("")}</table>
