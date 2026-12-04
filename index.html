@@ -66,8 +66,28 @@ header .sub{font:12px/1 var(--mono);color:var(--mute);text-transform:uppercase;l
 .btn.small{min-height:36px;padding:6px 12px;font-size:14px}
 
 .wrap1{padding:28px max(3vw,16px) 48px;max-width:1440px;margin:0 auto}
-main>*{animation:rise .35s ease-out both}
-@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* motion: everything enters once per screen; re-renders while on the same screen stay still */
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
+main>*{animation:rise .6s var(--ease) both}
+main>*:nth-child(2){animation-delay:.08s}main>*:nth-child(3){animation-delay:.16s}
+.hostgrid>.card:nth-child(2){animation:rise .6s var(--ease) .12s both}
+.opt{animation:slidein .5s var(--ease) both}
+.podium li{animation:slidein .55s var(--ease) both}
+.why li{animation:fadein .5s ease both}.why li:nth-child(2){animation-delay:.08s}.why li:nth-child(3){animation-delay:.16s}.why li:nth-child(4){animation-delay:.24s}.why li:nth-child(5){animation-delay:.32s}.why li:nth-child(n+6){animation-delay:.4s}
+.prompts li{animation:slidein .5s var(--ease) both}.prompts li:nth-child(2){animation-delay:.1s}.prompts li:nth-child(3){animation-delay:.2s}.prompts li:nth-child(4){animation-delay:.3s}
+.chart .zone{animation:fadein 1s ease both}
+.chart .dot{animation:pop .55s cubic-bezier(.3,1.6,.5,1) both;transform-box:view-box}
+.chart .lab{animation:fadein .5s ease both}
+.gchip.fresh{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+main.still *,main.still *::before,main.still *::after{animation-duration:0s!important;animation-delay:0s!important}
+@keyframes rise{from{opacity:0;transform:translateY(14px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes slidein{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes letterin{0%{opacity:0;transform:scale(1.8);filter:blur(14px)}60%{opacity:1;filter:blur(0)}100%{transform:scale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 
 .card{background:linear-gradient(180deg,rgba(17,26,45,.9),rgba(12,19,34,.9));border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.4vw,32px);position:relative}
 .narrow{max-width:760px;margin:0 auto}
@@ -127,8 +147,23 @@ td.n{font-family:var(--mono)}
 .count .tnum{font:inherit}
 .bar:has(.tbar){height:4px}.bar:has(.tbar)::after{display:none}
 
-.ending-letter{font:600 clamp(72px,10vw,120px)/1 var(--mono);color:var(--sky);letter-spacing:-.05em}
-.ending-letter.bad{color:var(--danger)}
+.ending-letter{--ec:var(--sky);font:600 clamp(64px,9vw,110px)/1 var(--mono);color:var(--ec);letter-spacing:-.05em;
+  display:grid;place-items:center;width:1.45em;height:1.45em;border:1.5px solid var(--ec);border-radius:18px;
+  background:color-mix(in srgb,var(--ec) 10%,transparent);box-shadow:0 0 40px color-mix(in srgb,var(--ec) 35%,transparent);
+  animation:letterin 1s var(--ease) .2s both;flex:none}
+.tag[style*="--tc"]{color:var(--tc)}.tag[style*="--tc"]::before{background:var(--tc)}
+.sw{--ec:var(--sky);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--ec);color:#070b14;font:700 14px/1 var(--mono);margin-right:8px;vertical-align:middle}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 18px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#070b14;font:700 11px/1 var(--mono);font-style:normal}
+.fig{margin:6px 0 0}
+.tick{width:44px;height:44px;display:block;margin:0 auto 10px}
+.tick circle{fill:none;stroke:var(--good);stroke-width:2;stroke-dasharray:114;stroke-dashoffset:114;animation:draw .6s var(--ease) forwards}
+.tick path{fill:none;stroke:var(--good);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:draw .35s var(--ease) .45s forwards}
+.tnum.low{color:var(--danger);animation:pulse 1s ease-in-out infinite}
+main.still .tnum.low{animation-duration:1s!important}
+.btn.primary{position:relative;overflow:hidden}
+.btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:scan 3.2s ease-in-out 1.2s infinite;pointer-events:none}
 .link{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0;background:rgba(7,11,20,.4)}
 .link .label{font:11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
 .reveal .bar{height:12px}
@@ -167,6 +202,7 @@ td.boeing,span.boeing{color:var(--danger);font-weight:600}
 .why li::before{content:"";position:absolute;left:2px;top:19px;width:8px;height:8px;border:1.5px solid var(--sky);transform:rotate(45deg)}
 body.host .why li{font-size:clamp(17px,1.3vw,21px)}
 .fig svg text{font-family:var(--mono)}
+@media(max-width:600px){td,th{padding:8px 4px;font-size:13px}th.n{white-space:normal}body.host .lb td{font-size:14px;padding:8px 4px}.chip{padding:3px 5px;font-size:10px}.sw{width:22px;height:22px;font-size:12px;margin-right:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -199,10 +235,10 @@ const FIREBASE_CONFIG = {
    Players:           index.html?s=MAX737   (or open index.html and type the code)
    ===================================================================== */
 const CONFIG = {
-  version: "2026-12-04.4",          // bump when you change the game; phones on an older copy reload automatically
+  version: "2026-12-04.5",          // bump when you change the game; phones on an older copy reload automatically
   sessionCode: "MAX737",             // game code on the projector and in the QR link
   leaderboardRows: 10,               // rows shown on the projector leaderboard
-  scatterLabelMax: 8,                // name the dots on the reveal chart only up to this many players
+  scatterLabelMax: 24,               // name the dots on the reveal chart only up to this many players
   roundSeconds: 45,
   timeoutDefault: "street",          // if a player doesn't decide, the board decides
   shuffleOptions: true,
@@ -318,37 +354,37 @@ const CONFIG = {
   ],
   // Evaluated top to bottom; first match wins. t = player state.
   endings: [
-    { letter: "A", title: "Ousted Ethicist", bad: false, when: t => t.out && t.safety < 40,
+    { letter: "A", color: "#8b93ff", title: "Ousted Ethicist", bad: false, when: t => t.out && t.safety < 40,
       text: "You protected the plane and lost your job. The board replaced you with someone who'd hit the number.",
       link: "The double bind: doing the right thing was a career risk. Boeing's 4 CEOs all followed the same playbook because the system rewarded it." },
-    { letter: "B", title: "Fired Anyway", bad: true, when: t => t.out,
+    { letter: "B", color: "#94a3b8", title: "Fired Anyway", bad: true, when: t => t.out,
       text: "You cut corners and still missed the target. The bar rose faster than you could cut.",
       link: "Shareholder-value ideology: no amount of cost-cutting satisfies a target that rises every quarter." },
-    { letter: "J", title: "Grounded After One", bad: true, when: t => t.crashed && t.choices[6] === "engineer",
+    { letter: "J", color: "#d08cff", title: "Grounded After One", bad: true, when: t => t.crashed && t.choices[6] === "engineer",
       text: "One fatal fire, then you grounded the fleet yourself. People still died, but the next accident never happened.",
       link: "Boeing waited after Lion Air 610. Ethiopian 302 crashed five months later: 346 deaths in total." },
-    { letter: "C", title: "Thermal Runaway", bad: true, when: t => t.flags.has("cheapBattery") && t.flags.has("selfCert"),
+    { letter: "C", color: "#ff4d4d", title: "Thermal Runaway", bad: true, when: t => t.flags.has("cheapBattery") && t.flags.has("selfCert"),
       text: "Cheap battery protection, approved by your own staff. Nobody outside the company ever checked it.",
       link: "The 787 fleet was grounded for battery fires in 2013, and 96% of the 737 MAX was self-certified. Same mechanism: risk nobody independent looked at." },
-    { letter: "D", title: "Warnings Ignored", bad: true, when: t => t.flags.has("retaliation") && t.safety >= 70,
+    { letter: "D", color: "#ec5fa4", title: "Warnings Ignored", bad: true, when: t => t.flags.has("retaliation") && t.safety >= 70,
       text: "Your quality manager told you. You moved her off the program.",
       link: "Retaliation and dangerous groups: concerns circulated inside Boeing but never reached anyone willing to act." },
-    { letter: "E", title: "Rich Until the Disaster", bad: true, when: t => t.safety >= 70 || t.crashed,
+    { letter: "E", color: "#ff8a3d", title: "Rich Until the Disaster", bad: true, when: t => t.safety >= 70 || t.crashed,
       text: "Your stock was the envy of Wall Street, until the disaster. Then the grounding, the lawsuits and the investigations.",
       link: "$60.5B returned to shareholders. After the crashes Boeing lost tens of billions and its reputation." },
-    { letter: "K", title: "Greenwashed", bad: true, when: t => t.flags.has("greenwash") && t.safety >= 45,
+    { letter: "K", color: "#a3e635", title: "Greenwashed", bad: true, when: t => t.flags.has("greenwash") && t.safety >= 45,
       text: "You sold a \"40% cleaner\" plane that was 31% cleaner and certified by your own people. The story unravels the day an investor checks.",
       link: "Manipulative corporate language: the dark pattern relabels reality (\"family\" became \"team\") until no one says what is true." },
-    { letter: "F", title: "Regulator's Customer", bad: true, when: t => t.flags.has("selfCert") && t.safety >= 45,
+    { letter: "F", color: "#4f9dff", title: "Regulator's Customer", bad: true, when: t => t.flags.has("selfCert") && t.safety >= 45,
       text: "You certified your own homework. It passed.",
       link: "About 96% self-certification on the 737 MAX. The FAA treated Boeing as a customer, not an applicant." },
-    { letter: "G", title: "Lucky, Not Good", bad: true, when: t => t.safety >= 45,
+    { letter: "G", color: "#f5d742", title: "Lucky, Not Good", bad: true, when: t => t.safety >= 45,
       text: "No disaster yet. The risks are still in the plane.",
       link: "Ethical blindness: the absence of disaster is read as proof the system works." },
-    { letter: "H", title: "Safe but Sinking", bad: false, when: t => t.stock < 110,
+    { letter: "H", color: "#2dd4bf", title: "Safe but Sinking", bad: false, when: t => t.stock < 110,
       text: "Your plane is safe. Your stock lags, Airbus is winning, and the board is circling.",
       link: "In a shareholder-value system, the context, not the person, sets the price of integrity." },
-    { letter: "I", title: "The Engineers' Boeing", bad: false, when: t => true,
+    { letter: "I", color: "#4ade80", title: "The Engineers' Boeing", bad: false, when: t => true,
       text: "A safe aircraft and a healthy stock. Rare, and it took the right trade-offs at the right moments.",
       link: "Pre-1997 Boeing: an engineering culture where safety wasn't a cost line." }
   ],
@@ -388,6 +424,7 @@ const qs = new URLSearchParams(location.search);
 const IS_HOST = qs.has("host");
 const LIVE = !!(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey);
 const endingBy = l => CONFIG.endings.find(e => e.letter === l);
+const eColor = l => (endingBy(l) || {}).color || "#7cc4ff";
 const SC = CONFIG.scoring;
 const trueValue = t => Math.round(t.stock - Math.max(0, t.safety - SC.safeLine) * SC.perPoint - (t.safety >= CONFIG.crashLine ? SC.crashPenalty : 0));
 const byValue = ts => ts.slice().sort((a, b) => trueValue(b) - trueValue(a) || b.stock - a.stock);
@@ -445,8 +482,9 @@ function roomPrompts(ts) {
   return out.slice(0, 3).concat(["Nobody in this room was a bad apple. So who made these decisions, and what would have to change for the safe choice to be the rational one?"]);
 }
 const bullets = l => `<ul class="why">${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
-const podium = (title, sub, list, val) => `<div class="card pod"><h3>${title}</h3><p class="note">${sub}</p><ol class="podium">${list.slice(0, 3).map((t, i) => `<li class="p${i + 1}"><span class="place">${i + 1}</span><span class="pname">${esc(t.name)}</span><b class="n">${val(t)}</b></li>`).join("")}</ol></div>`;
+const podium = (title, sub, list, val) => `<div class="card pod"><h3>${title}</h3><p class="note">${sub}</p><ol class="podium">${list.slice(0, 3).map((t, i) => `<li class="p${i + 1}" style="animation-delay:${300 + i * 140}ms"><span class="place">${i + 1}</span><span class="pname">${esc(t.name)}</span><b class="n">${val(t)}</b></li>`).join("")}</ol></div>`;
 const baseUrl = location.origin + location.pathname;
+const _seen = new Set(); const seenChip = id => _seen.has(id) ? "" : (_seen.add(id), "fresh");
 
 /* ---------------- backend: Firebase (live) or one-browser demo ---------------- */
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
@@ -615,40 +653,85 @@ function tickTimers() {
   if (!SES || !SES.state || SES.state.phase !== "round") return;
   const ms = secsLeft(), f = ms / (CONFIG.roundSeconds * 1000);
   document.querySelectorAll(".tbar").forEach(b => { b.style.width = Math.min(100, f * 100) + "%"; b.style.background = f < 0.25 ? "var(--danger)" : ""; });
-  document.querySelectorAll(".tnum").forEach(n => n.textContent = Math.ceil(ms / 1000) + (SES.state.pausedLeft != null ? " ⏸" : ""));
+  document.querySelectorAll(".tnum").forEach(n => { n.textContent = Math.ceil(ms / 1000) + (SES.state.pausedLeft != null ? " ⏸" : ""); n.classList.toggle("low", ms > 0 && ms <= 10000 && SES.state.pausedLeft == null); });
 }
 
 /* ---------------- shared view pieces ---------------- */
-function meters(t, r) {
+function meters(t, r, from) {
   const rr = Math.max(0, Math.min(r, NR - 1)), tg = target(rr), d = t.stock - CONFIG.start.stock;
   return `<div class="meters">
-    <div class="meter"><div class="label">Stock price</div><div class="v">${money(t.stock)}</div>
+    <div class="meter"><div class="label">Stock price</div><div class="v" ${from ? `data-cu="${from.s0}" data-to="${t.stock}" data-f="m"` : ""}>${money(from ? from.s0 : t.stock)}</div>
       <div class="label ${d >= 0 ? "up" : "down"}">${sgn(d, money)} since start</div></div>
     <div class="meter"><div class="label">Wall Street target, decision ${rr + 1}</div><div class="v">${money(tg)}</div>
       <div class="label">${t.stock >= tg ? "On target" : money(tg - t.stock) + " short"}</div></div>
-    <div class="meter"><div class="label">Risk of getting fired</div><div class="v ${t.fired >= 70 ? "down" : ""}">${Math.round(t.fired)}%</div>
-      <div class="bar risk"><i style="width:${t.fired}%"></i></div></div></div>`;
+    <div class="meter"><div class="label">Risk of getting fired</div><div class="v ${t.fired >= 70 ? "down" : ""}" ${from ? `data-cu="${from.f0}" data-to="${t.fired}" data-f="p"` : ""}>${Math.round(from ? from.f0 : t.fired)}%</div>
+      <div class="bar risk"><i ${from ? `data-w="${t.fired}"` : ""} style="width:${from ? from.f0 : t.fired}%"></i></div></div></div>`;
 }
 const timerRow = () => `<div class="timer"><div class="bar"><i class="tbar" style="width:100%"></i></div><b class="tnum">${CONFIG.roundSeconds}</b></div>`;
 const optList = (rd, order, chosen) => order.map((k, i) => { const o = rd.options[k];
-  return `<button class="opt ${chosen === k ? "sel" : ""}" data-k="${k}"><span class="k">${"ABC"[i]}</span><span><strong>${esc(o.label)}</strong><span>${esc(o.detail)}</span></span></button>`; }).join("");
+  return `<button class="opt ${chosen === k ? "sel" : ""}" data-k="${k}" style="animation-delay:${120 + i * 70}ms"><span class="k">${"ABC"[i]}</span><span><strong>${esc(o.label)}</strong><span>${esc(o.detail)}</span></span></button>`; }).join("");
 
 function scatterSvg(ts) {
-  const W = 900, H = 420, m = { l: 60, r: 24, t: 16, b: 46 };
+  const W = 960, H = 460, m = { l: 64, r: 28, t: 20, b: 50 };
   const xs = ts.map(t => t.stock), xmin = Math.min(...xs, 80) - 10, xmax = Math.max(...xs, 140) + 10;
   const ymin = Math.min(-20, ...ts.map(t => t.safety)), ymax = Math.max(130, ...ts.map(t => t.safety));
   const X = v => m.l + (v - xmin) / (xmax - xmin) * (W - m.l - m.r), Y = v => H - m.b - (v - ymin) / (ymax - ymin) * (H - m.t - m.b);
-  let g = `<rect x="${m.l}" y="${Y(ymax)}" width="${W - m.l - m.r}" height="${Y(CONFIG.crashLine) - Y(ymax)}" fill="rgba(255,93,115,.08)"/>
-    <line x1="${m.l}" x2="${W - m.r}" y1="${Y(CONFIG.crashLine)}" y2="${Y(CONFIG.crashLine)}" stroke="#ff5d73" stroke-dasharray="6 6"/>
-    <text x="${W - m.r - 6}" y="${Y(CONFIG.crashLine) - 8}" fill="#ff5d73" font-size="16" text-anchor="end">Crash zone</text>
+  const R = 12, PL = m.l, PR = W - m.r, PT = m.t, PB = H - m.b;
+  let g = `<rect class="zone" x="${m.l}" y="${Y(ymax)}" width="${W - m.l - m.r}" height="${Y(CONFIG.crashLine) - Y(ymax)}" fill="rgba(255,77,77,.07)"/>
+    <line x1="${m.l}" x2="${W - m.r}" y1="${Y(CONFIG.crashLine)}" y2="${Y(CONFIG.crashLine)}" stroke="#ff4d4d" stroke-opacity=".7" stroke-dasharray="4 6"/>
+    <text x="${W - m.r - 6}" y="${Y(CONFIG.crashLine) - 10}" fill="#ff4d4d" font-size="13" letter-spacing="1.5" text-anchor="end">CRASH ZONE</text>
     <line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="rgba(170,200,255,.22)"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H - m.b}" stroke="rgba(170,200,255,.22)"/>
-    <text x="${(W + m.l) / 2}" y="${H - 8}" fill="#8d9bb4" font-size="16" text-anchor="middle">Final stock price (what everyone saw)</text>
-    <text transform="translate(18 ${(H - m.b + m.t) / 2}) rotate(-90)" fill="#8d9bb4" font-size="16" text-anchor="middle">Safety debt (hidden)</text>`;
-  for (let v = Math.ceil(xmin / 20) * 20; v <= xmax; v += 20) g += `<text x="${X(v)}" y="${H - m.b + 20}" fill="#8d9bb4" font-size="14" text-anchor="middle">$${v}</text>`;
-  ts.forEach((t, i) => { const cx = X(t.stock), cy = Y(t.safety), left = cx > W - 200, c = t.safety >= CONFIG.crashLine ? "#ff5d73" : "#7cc4ff";
-    g += `<circle cx="${cx}" cy="${cy}" r="10" fill="${c}" stroke="#070b14" stroke-width="2"/>
-      ${ts.length > CONFIG.scatterLabelMax ? "" : `<text x="${cx + (left ? -16 : 16)}" y="${cy + 5 + (i % 2 ? 14 : 0)}" fill="#fff" font-size="16" text-anchor="${left ? "end" : "start"}">${esc(t.name)} · ${esc(t.ending || "")}</text>`}`; });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stock price against hidden safety debt per player" style="width:100%;height:auto;max-height:46vh">${g}</svg>`;
+    <text x="${(W + m.l) / 2}" y="${H - 10}" fill="#8d9bb4" font-size="13" letter-spacing="1.2" text-anchor="middle">FINAL STOCK PRICE (WHAT EVERYONE SAW) →</text>
+    <text transform="translate(20 ${(H - m.b + m.t) / 2}) rotate(-90)" fill="#8d9bb4" font-size="13" letter-spacing="1.2" text-anchor="middle">SAFETY DEBT (HIDDEN) →</text>`;
+  for (let v = Math.ceil(xmin / 20) * 20; v <= xmax; v += 20) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${PT}" y2="${PB}" stroke="rgba(170,200,255,.05)"/><text x="${X(v)}" y="${H - m.b + 20}" fill="#8d9bb4" font-size="13" text-anchor="middle">$${v}</text>`;
+  // place dots; nudge exact/near duplicates onto a small ring so none hide
+  const dots = [];
+  ts.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(t => {
+    let cx = X(t.stock), cy = Y(t.safety), k = 0;
+    while (dots.some(d => Math.hypot(d.cx - cx, d.cy - cy) < R * 1.7) && k < 24) { k++; const a = k * 2.4, rr = R * 1.8 * Math.sqrt(k); cx = X(t.stock) + Math.cos(a) * rr; cy = Y(t.safety) + Math.sin(a) * rr; }
+    dots.push({ t, cx: Math.max(PL + R, Math.min(PR - R, cx)), cy: Math.max(PT + R, Math.min(PB - R, cy)) });
+  });
+  // greedy label placement: try positions around each dot, avoid other labels, dots and the plot edge
+  const boxes = [], hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const dotBoxes = dots.map(d => ({ x: d.cx - R - 2, y: d.cy - R - 2, w: 2 * R + 4, h: 2 * R + 4 }));
+  const showLabels = ts.length <= CONFIG.scatterLabelMax, FS = ts.length > 12 ? 13 : 15, LH = FS + 4;
+  const labels = [];
+  if (showLabels) dots.slice().sort((a, b) => a.cy - b.cy).forEach(d => {
+    const w = d.t.name.length * FS * 0.6 + 6, h = LH, gap = R + 5;
+    const cand = [];
+    for (const dist of [0, 22, 44]) {
+      const g2 = gap + dist;
+      cand.push([d.cx + g2, d.cy - h / 2, "start"], [d.cx - g2 - w, d.cy - h / 2, "end"],
+        [d.cx - w / 2, d.cy - g2 - h, "middle"], [d.cx - w / 2, d.cy + g2, "middle"],
+        [d.cx + g2 * .75, d.cy - g2 * .75 - h, "start"], [d.cx + g2 * .75, d.cy + g2 * .75, "start"],
+        [d.cx - g2 * .75 - w, d.cy - g2 * .75 - h, "end"], [d.cx - g2 * .75 - w, d.cy + g2 * .75, "end"]);
+    }
+    let best = null, bestScore = Infinity;
+    cand.forEach(([x, y, anchor], i) => {
+      const bx = { x, y, w, h };
+      let score = i * 0.01;
+      if (x < PL + 2 || x + w > PR - 2 || y < PT || y + h > PB - 2) score += 1000;
+      boxes.forEach(o => { if (hit(bx, o)) score += 100; });
+      dotBoxes.forEach((o, j) => { if (dots[j] !== d && hit(bx, o)) score += 60; });
+      if (score < bestScore) { bestScore = score; best = { ...bx, anchor, far: i >= 8 }; }
+    });
+    boxes.push(best); labels.push({ d, b: best });
+  });
+  labels.forEach(({ d, b }, i) => {
+    const tx = b.anchor === "start" ? b.x + 3 : b.anchor === "end" ? b.x + b.w - 3 : b.x + b.w / 2;
+    const ax = Math.max(b.x, Math.min(b.x + b.w, d.cx)), ay = Math.max(b.y, Math.min(b.y + b.h, d.cy));
+    g += `<g class="lab" style="animation-delay:${600 + i * 60}ms">${b.far ? `<line x1="${d.cx}" y1="${d.cy}" x2="${ax}" y2="${ay}" stroke="${eColor(d.t.ending)}" stroke-opacity=".55" stroke-width="1"/>` : ""}
+      <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3" fill="rgba(7,11,20,.82)"/>
+      <text x="${tx}" y="${b.y + b.h - 5}" fill="#eef3fb" font-size="${FS}" text-anchor="${b.anchor}">${esc(d.t.name)}</text></g>`;
+  });
+  dots.forEach((d, i) => {
+    const c = eColor(d.t.ending);
+    g += `<g class="dot" style="animation-delay:${200 + i * 70}ms;transform-origin:${d.cx}px ${d.cy}px"><circle cx="${d.cx}" cy="${d.cy}" r="${R + 5}" fill="${c}" opacity=".18"/><circle cx="${d.cx}" cy="${d.cy}" r="${R}" fill="${c}" stroke="#070b14" stroke-width="2"/>
+      <text x="${d.cx}" y="${d.cy + 4.5}" fill="#070b14" font-size="13" font-weight="700" text-anchor="middle">${esc(d.t.ending || "")}</text></g>`;
+  });
+  const present = CONFIG.endings.filter(e => ts.some(t => t.ending === e.letter));
+  return `<figure class="fig chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stock price against hidden safety debt per player" style="width:100%;height:auto;max-height:52vh">${g}</svg>
+    <figcaption class="legend">${present.map(e => `<span><i style="background:${e.color}">${e.letter}</i>${esc(e.title)}</span>`).join("")}</figcaption></figure>`;
 }
 
 /* ---------------- player views ---------------- */
@@ -694,14 +777,14 @@ function gRound(me, st) {
     <p>${esc(v ? v.scenario : rd.scenario)}</p>
     <div class="memo"><div class="from">Memo from the ${esc(rd.memo.from)}</div>“${esc(rd.memo.text)}”</div>
     ${timerRow()}
-    ${pick ? `<div class="locked"><div class="big">Locked in: ${"ABC"[st.order.indexOf(pick)]}. ${esc(rd.options[pick].label)}</div><p class="label" style="margin:8px auto 0">Waiting for the other players…</p></div>`
+    ${pick ? `<div class="locked"><svg class="tick" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/><path d="M12 20.5l5.5 5.5L28.5 14"/></svg><div class="big">Locked in: ${"ABC"[st.order.indexOf(pick)]}. ${esc(rd.options[pick].label)}</div><p class="label" style="margin:8px auto 0">Waiting for the other players…</p></div>`
            : `<div class="opts">${optList(rd, st.order)}</div><p class="note" style="margin-top:12px">If time runs out, the board decides for you.</p>`}
   </div>`;
 }
 function gResult(me, st) {
   const L = me.last, rd = CONFIG.rounds[st.r];
   if (!L || L.r !== st.r) return `<div class="card narrow"><h2>Calculating…</h2></div>`;
-  return `${meters(me, Math.min(st.r + 1, NR - 1))}<div class="card">
+  return `${meters(me, Math.min(st.r + 1, NR - 1), { s0: me.stock - L.dStock, f0: Math.max(0, me.fired - L.dFired) })}<div class="card">
     <span class="tag">Decision ${st.r + 1} result</span>
     <h2>${L.timedOut ? "Time ran out. The board chose for you." : esc(rd.options[L.pick].label)}</h2>
     <table><tr><th>Metric</th><th class="n">Change</th><th class="n">Now</th></tr>
@@ -718,9 +801,9 @@ function gFired(me) {
 function gEnding(me) {
   const e = endingBy(me.ending); if (!e) return `<div class="card narrow"><h2>Revealing…</h2></div>`;
   return `<div class="card">
-    <span class="tag">Your ending</span>
+    <span class="tag" style="--tc:${e.color}">Your ending · ${e.bad ? "a warning" : "a better path"}</span>
     <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:10px">
-      <div class="ending-letter ${e.bad ? "bad" : ""}">${e.letter}</div>
+      <div class="ending-letter" style="--ec:${e.color}">${e.letter}</div>
       <div><h2 style="margin:0">${esc(e.title)}</h2><p style="margin:6px 0 0">${esc(e.text)}</p></div></div>
     <div class="link"><div class="label">The Boeing link</div>${esc(e.link)}</div>
     <h3>Why it went this way</h3>${bullets(explainPlayer(me))}
@@ -764,7 +847,7 @@ function renderGroup() {
     if (!me || me.out || st.phase !== "round" || secsLeft() <= 0) return;
     B.set(`${SP}/picks/${st.r}/${me.id}`, b.dataset.k);
   }));
-  if (st && st.phase === "ending" && me) setTimeout(() => { const b = $("#sbar"); if (b) b.style.width = Math.max(2, Math.min(100, me.safety / 120 * 100)) + "%"; }, 200);
+  if (st && st.phase === "ending" && me) { const b = $("#sbar"), w = Math.max(2, Math.min(100, me.safety / 120 * 100)) + "%"; if (b) { if ($("#main").classList.contains("still")) b.style.width = w; else setTimeout(() => b.style.width = w, 900); } }
 }
 
 /* ---------------- host (projector) views ---------------- */
@@ -773,7 +856,7 @@ function board(ts, st, showStatus) {
   const all = ts.slice().sort((a, b) => (a.out - b.out) || (b.stock - a.stock)), rows = all.slice(0, CONFIG.leaderboardRows);
   return `<table class="lb"><tr><th>#</th><th>Player</th><th class="n">Stock</th><th class="n">Fired risk</th><th class="n">Status</th></tr>
     ${rows.map((t, i) => { const L = t.last && st.phase === "result" && t.last.r === st.r ? t.last : null;
-      const status = t.out ? '<span class="chip fired">Fired</span>' : showStatus ? (pk[t.id] ? '<span class="chip ok">Locked</span>' : '<span class="chip">Thinking</span>') : (t.ending ? `<span class="chip">${t.ending}</span>` : "");
+      const status = t.out ? '<span class="chip fired">Fired</span>' : showStatus ? (pk[t.id] ? '<span class="chip ok">Locked</span>' : '<span class="chip">Thinking</span>') : (t.ending ? `<span class="chip" style="color:${eColor(t.ending)};border-color:${eColor(t.ending)}">${t.ending}</span>` : "");
       return `<tr class="${t.out ? "out" : ""}"><td>${i + 1}</td><td>${esc(t.name)}</td>
         <td class="n">${money(t.stock)}${L ? ` <span class="${L.dStock >= 0 ? "up" : "down"} small">${sgn(L.dStock, money)}</span>` : ""}</td>
         <td class="n ${t.fired >= 70 ? "down" : ""}">${Math.round(t.fired)}%</td><td class="n">${status}</td></tr>`; }).join("")}</table>
@@ -791,7 +874,7 @@ function hLobby(ts) {
     </div>
     <div class="card qr">${qr || `<p class="label">QR code needs internet. Use the link.</p>`}</div></div>
     <div class="card" style="margin-top:20px"><h3>${ts.length} player${ts.length === 1 ? "" : "s"} joined</h3>
-      <div class="chips">${ts.map(t => `<span class="gchip">${esc(t.name)} <button class="x" data-id="${t.id}" aria-label="Remove ${esc(t.name)}">×</button></span>`).join("") || `<span class="label">Waiting for players…</span>`}</div></div>`;
+      <div class="chips">${ts.map(t => `<span class="gchip ${seenChip(t.id)}">${esc(t.name)} <button class="x" data-id="${t.id}" aria-label="Remove ${esc(t.name)}">×</button></span>`).join("") || `<span class="label">Waiting for players…</span>`}</div></div>`;
 }
 function hRound(ts, st) {
   const rd = CONFIG.rounds[st.r], act = ts.filter(t => !t.out), pk = picksFor(SES, st.r);
@@ -827,7 +910,7 @@ function hEnding(ts) {
     <table class="lb"><tr><th>Ending</th><th class="n">Players</th><th class="n">Avg stock</th><th class="n">Avg safety debt</th></tr>
       ${CONFIG.endings.map(e => { const g = ts.filter(t => t.ending === e.letter); if (!g.length) return "";
         const avg = f => g.reduce((a, t) => a + f(t), 0) / g.length;
-        return `<tr><td><b>${e.letter}</b> · ${esc(e.title)}</td><td class="n">${g.length}</td><td class="n">${money(avg(t => t.stock))}</td><td class="n ${avg(t => t.safety) >= CONFIG.crashLine ? "down" : ""}">${Math.round(avg(t => t.safety))}</td></tr>`; }).join("")}</table></div>`;
+        return `<tr><td><span class="sw" style="--ec:${e.color}">${e.letter}</span> ${esc(e.title)}</td><td class="n">${g.length}</td><td class="n">${money(avg(t => t.stock))}</td><td class="n ${avg(t => t.safety) >= CONFIG.crashLine ? "down" : ""}">${Math.round(avg(t => t.safety))}</td></tr>`; }).join("")}</table></div>`;
 }
 function hDebrief(ts) {
   const lab = (r, k) => CONFIG.rounds[r].options[k].label;
@@ -868,7 +951,29 @@ function renderHost() {
   el.querySelectorAll(".x").forEach(x => x.onclick = () => B.set(`${SP}/teams/${x.dataset.id}`, null));
 }
 
-function render() { (IS_HOST ? renderHost : renderGroup)(); tickTimers(); }
+let _viewKey = "";
+function viewKey() {
+  const st = SES && SES.state; if (!st) return "none";
+  if (IS_HOST) return st.phase + ":" + st.r;
+  const id = myId(), me = SES.teams && id && SES.teams[id];
+  return st.phase + ":" + st.r + ":" + (me ? (me.out ? "out" : "in") : "x") + ":" + (st.phase === "round" && id && picksFor(SES, st.r)[id] ? "p" : "");
+}
+function runIntro() {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("[data-cu]").forEach(el => {
+    const a = +el.dataset.cu, b = +el.dataset.to, f = el.dataset.f, t0 = performance.now(), D = reduce ? 0 : 1100;
+    const fmt = v => f === "m" ? money(v) : Math.round(v) + "%";
+    const step = now => { const k = D ? Math.min(1, (now - t0) / D) : 1, e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(a + (b - a) * e); if (k < 1) requestAnimationFrame(step); };
+    setTimeout(() => requestAnimationFrame(step), 250);
+  });
+  setTimeout(() => document.querySelectorAll("[data-w]").forEach(i => i.style.width = i.dataset.w + "%"), 250);
+}
+function render() {
+  const k = viewKey(), fresh = k !== _viewKey; _viewKey = k;
+  const m = $("#main"); m.classList.toggle("still", !fresh);
+  (IS_HOST ? renderHost : renderGroup)(); tickTimers();
+  if (fresh) runIntro(); else document.querySelectorAll("[data-cu]").forEach(el => { el.textContent = el.dataset.f === "m" ? money(+el.dataset.to) : Math.round(+el.dataset.to) + "%"; }), document.querySelectorAll("[data-w]").forEach(i => i.style.width = i.dataset.w + "%");
+}
 
 /* ---------------- boot ---------------- */
 onConn = ok => { const d = $("#conn"); if (d) { d.className = "conn " + (ok ? "ok" : "bad"); d.textContent = B && B.mode === "demo" ? "Demo mode (this browser only)" : ok ? "Live" : "Reconnecting…"; } };
