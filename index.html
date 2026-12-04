@@ -119,6 +119,8 @@ td.boeing,span.boeing{color:var(--danger);font-weight:800}
 .podium li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:clamp(18px,1.5vw,24px)}
 .podium .place{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--line);font-weight:800}
 .podium .p1 .place{background:#ffd166;color:#06203a}.podium .p2 .place{background:#d9e2ec;color:#06203a}.podium .p3 .place{background:#e0a96d;color:#06203a}
+.why{margin:8px 0 14px;padding-left:1.2em}.why li{margin-bottom:8px;line-height:1.45}
+body.host .why li{font-size:clamp(17px,1.3vw,21px)}
 .pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .count{font-size:clamp(56px,7vw,110px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 </style>
@@ -170,124 +172,138 @@ const CONFIG = {
   shocks: {                          // key = round number (1-based), applied at round start
     4: { text: "Market shock: Airbus books a record order. Analysts downgrade Boeing.", stock: -6 }
   },
-  /* bots only used by the offline demo file */
-  bots: {
-    names: ["Group 2", "Group 3", "Group 4", "Group 5"],
-    profiles: {                      // weights for [street, middle, engineer]
-      "Wall Street": [0.65, 0.25, 0.10],
-      "Pragmatists": [0.35, 0.45, 0.20],
-      "Engineers":   [0.15, 0.35, 0.50]
-    },
-    panicAbove: 65,                  // bots above this fired risk lean towards street
-    lockWindow: [0.25, 0.9]          // bots lock in between 25% and 90% of the timer
-  },
+  intro: "It's 2026. You are Boeing's CEO. Your flagship program is Horizon, a hybrid-electric narrowbody marketed as \"40% cleaner\". Investors bought the stock on that promise.",
   rounds: [
-    { part: "Roots", title: "The cash pile",
-      scenario: "It's 2026. Boeing is developing Horizon-X, a \"sustainable\" narrowbody promising 30% lower emissions. You have $10B in free cash. Your largest shareholders want it back now. Engineering needs it for Horizon-X and for struggling suppliers.",
+    { part: "Roots", block: "Rigid ideology: shareholder value first", title: "The cash pile",
+      scenario: "It's 2026 and you run Boeing. Your flagship program is Horizon, a hybrid-electric jet marketed as \"40% cleaner\". You have $10B in free cash. Activist investors want buybacks now. The Horizon battery team says it is badly underfunded.",
       memo: { from: "Activist investor", text: "Every dollar you don't return is a dollar you're wasting. Our patience is limited." },
       options: {
-        street:   { label: "Return it all", detail: "Buybacks and dividends. EPS jumps, analysts cheer.", stock: 15, fired: 0, safety: 10 },
-        middle:   { label: "Split it 50/50", detail: "Half to shareholders, half to Horizon-X R&D.", stock: 6, fired: 0, safety: 4 },
-        engineer: { label: "Fund Horizon-X R&D and suppliers", detail: "Invest in the plane. Shareholders grumble.", stock: -4, fired: 5, safety: 0 }
+        street:   { label: "Return it all", detail: "Buybacks and dividends. EPS jumps, analysts cheer.", stock: 15, fired: 0, safety: 10,
+                    lesson: "Cash went to shareholders, so the battery program started underfunded. Every later shortcut began here." },
+        middle:   { label: "Split it 50/50", detail: "Half to shareholders, half to Horizon R&D.", stock: 6, fired: 0, safety: 4,
+                    lesson: "A compromise: some funding for engineering, some for the Street." },
+        engineer: { label: "Fund Horizon R&D and suppliers", detail: "Invest in the plane. Shareholders grumble.", stock: -4, fired: 5, safety: 0,
+                    lesson: "You funded the plane properly and paid for it in stock price and board patience." }
       },
       boeing: { choice: "street", fact: "Boeing returned about $60.5B to shareholders through buybacks and dividends while cutting R&D and supplier budgets." } },
 
-    { part: "Strategy", title: "Airbus strikes",
-      scenario: "Airbus unveils its own eco-jet. A major airline is about to order hundreds. A clean-sheet Horizon-X takes ~10 years. The shortcut: bolt huge new open-fan engines onto the old 737 airframe in ~5 years and fix the changed handling in software (\"FlowGuard\").",
-      memo: { from: "CFO", text: "A clean sheet means a decade of capex and no answer to Airbus. The Street will punish us." },
+    { part: "Strategy", block: "Destructive goals: cost before capability", title: "Build or buy",
+      scenario: "Horizon needs fuselage sections and 1,200 battery packs a year. A low-cost supplier, spun off from Boeing years ago, bids 30% below your own plants. Its inspection staff is half the size of yours.",
+      memo: { from: "CFO", text: "Owning factories is old thinking. Asset-light is what the market pays for." },
       options: {
-        street:   { label: "Take the shortcut: old airframe, new engines", detail: "Bigger engines change how it flies. FlowGuard software masks it.", stock: 12, fired: 0, safety: 15 },
-        middle:   { label: "Shortcut, plus a year of extra testing", detail: "Same plan, more margin for error. Later to market.", stock: 4, fired: 5, safety: 7 },
-        engineer: { label: "Clean-sheet Horizon-X", detail: "The right plane, a decade away. Airbus wins the next orders.", stock: -10, fired: 15, safety: 0 }
+        street:   { label: "Outsource everything to the lowest bidder", detail: "Big margin boost. Quality is now someone else's problem.", stock: 12, fired: 0, safety: 15, flags: ["outsourced"],
+                    lesson: "Outsourcing to the cheapest bidder moved quality out of your sight. Defects arrive in parts you no longer inspect." },
+        middle:   { label: "Outsource, but embed Boeing inspectors", detail: "Most of the savings, some of the control.", stock: 4, fired: 5, safety: 7,
+                    lesson: "You kept some eyes on the supplier, but inspectors there are outnumbered and under the same schedule pressure." },
+        engineer: { label: "Build batteries and fuselage in-house", detail: "Expensive, slower, fully under your control.", stock: -10, fired: 15, safety: 0,
+                    lesson: "You kept the critical parts in-house. Analysts called it inefficient; the parts were right." }
       },
-      boeing: { choice: "street", fact: "In 2011 Boeing re-engined the old 737 (the MAX) instead of designing a new plane. The larger engines changed its handling, which MCAS software was built to mask." } },
+      boeing: { choice: "street", fact: "Boeing spun off its Wichita plant as Spirit AeroSystems (2005) and outsourced much of the 787. In 2024 a door plug blew out of an Alaska Airlines 737 MAX 9 after its bolts were left off during factory rework." } },
 
-    { part: "Strategy & Culture", title: "More for less",
-      scenario: "Horizon-X is over budget. Consultants propose: rank every employee and cut the bottom 10%, demand 15% price cuts from suppliers, and replace \"Boeing family\" with \"team\".",
-      memo: { from: "COO", text: "Families protect their weakest members. Teams cut them." },
+    { part: "Strategy & Culture", block: "Toxic leadership and destructive incentives", title: "More for less",
+      scenario: "You promised Wall Street 50 Horizon jets a month by 2027. Consultants propose: rank every employee and fire the bottom 10%, push the line rate now, and replace \"Boeing family\" with \"team\".",
+      memo: { from: "COO", text: "Families protect their weakest members. Teams cut them. Hit the rate." },
       options: {
-        street:   { label: "Run the full program", detail: "Rank-and-yank, supplier squeeze, new language.", stock: 10, fired: 0, safety: 10 },
-        middle:   { label: "Hiring freeze only", detail: "Save money quietly. No layoffs.", stock: 4, fired: 0, safety: 4 },
-        engineer: { label: "Hire more quality inspectors", detail: "Costs rise. Quality improves.", stock: -5, fired: 5, safety: -3 }
+        street:   { label: "Ramp to 50/month and run rank-and-yank", detail: "Guidance met. Fear on the factory floor.", stock: 10, fired: 0, safety: 10,
+                    lesson: "Rate pressure plus fear of being ranked last means nobody stops the line for a defect." },
+        middle:   { label: "Ramp slowly, freeze hiring", detail: "Miss guidance a little. Quiet savings.", stock: 4, fired: 0, safety: 4,
+                    lesson: "Slower ramp, but a stretched workforce still cuts corners." },
+        engineer: { label: "Hold the rate until quality is stable", detail: "Miss guidance. Hire more inspectors.", stock: -5, fired: 5, safety: -3,
+                    lesson: "You protected quality over the quarterly number, and the market noticed." }
       },
-      boeing: { choice: "street", fact: "Under \"more for less\", Boeing ranked and cut staff, pressed suppliers for steep price cuts, and replaced \"family\" with \"team\"." } },
+      boeing: { choice: "street", fact: "Under \"more for less\", Boeing ranked and cut staff and replaced \"family\" with \"team\". After the 2024 door plug blowout, the FAA capped 737 MAX production at 38 a month." } },
 
-    { part: "Collapse", title: "One sensor or two",
-      scenario: "FlowGuard pushes the nose down automatically if it senses a stall. One angle-of-attack sensor is cheaper and keeps the system \"minor\" for certification. Two sensors mean more engineering and maybe extra pilot training.",
-      memo: { from: "Program director", text: "No change that triggers new pilot training. The delivery date is fixed." },
+    { part: "Collapse", block: "Safety becomes a cost line", title: "The battery box",
+      scenario: "Horizon's lithium battery packs can overheat. Full fire containment (a heavy enclosure that vents overboard) costs $900M and adds weight that cuts the \"40% cleaner\" claim to about 36%.",
+      memo: { from: "Program director", text: "Software monitoring catches 99% of overheats. Nobody remembers the 1%." },
       options: {
-        street:   { label: "One sensor; warning light as a paid extra", detail: "Cheapest, fastest. Airlines can buy the alert.", stock: 8, fired: 0, safety: 20, flags: ["singleSensor"] },
-        middle:   { label: "Two sensors; warning light optional", detail: "Redundancy, but pilots may not see a disagreement.", stock: 3, fired: 0, safety: 8 },
-        engineer: { label: "Two sensors and a standard warning light", detail: "Full redundancy. Schedule slips.", stock: -6, fired: 8, safety: 0 }
+        street:   { label: "Minimal containment; rely on software monitoring", detail: "Light, cheap, keeps the 40% claim.", stock: 8, fired: 0, safety: 20, flags: ["cheapBattery"],
+                    lesson: "You bet that software would catch every overheat. A battery fire at altitude leaves no second chance." },
+        middle:   { label: "Containment on the largest packs only", detail: "Half the cost, half the protection.", stock: 3, fired: 0, safety: 8,
+                    lesson: "Partial protection: better than none, but the smaller packs can still burn." },
+        engineer: { label: "Full containment; accept a heavier plane", detail: "Safe batteries. The green claim drops.", stock: -6, fired: 8, safety: 0,
+                    lesson: "You accepted a weaker marketing claim for a plane that cannot burn from its own batteries." }
       },
-      boeing: { choice: "street", fact: "On the 737 MAX, MCAS relied on a single angle-of-attack sensor. The sensor-disagree alert only worked on planes with an optional extra." } },
+      boeing: { choice: "street", fact: "In 2013 the whole 787 fleet was grounded after lithium-ion battery fires. Boeing had to add a steel containment box that vents overboard." } },
 
-    { part: "Culture", title: "Certify and train",
-      scenario: "Airlines will only buy Horizon-X if pilots can switch from the 737 without simulator training. One customer gets $1M per plane back if it's required. The regulator lets your own staff certify most of the work.",
-      memo: { from: "Head of Sales", text: "No simulator training saves us and our customers hundreds of millions. That IS the pitch." },
+    { part: "Culture", block: "Manipulative language and a captured regulator", title: "Certify and sell",
+      scenario: "The regulator lets your own staff certify most of Horizon. Marketing wants to advertise \"40% cleaner\" based on the most optimistic model. Verified tests show 31%. Green-bond investors are watching.",
+      memo: { from: "Head of Sales", text: "Nobody buys \"31% cleaner\". The 40% is defensible. Ship it." },
       options: {
-        street:   { label: "Self-certify; no simulator training", detail: "Fast approval. Pilots get an iPad course.", stock: 12, fired: 0, safety: 20, flags: ["noTraining", "selfCert"] },
-        middle:   { label: "Self-certify; recommend simulator training", detail: "Fast approval, softer sales pitch.", stock: 2, fired: 5, safety: 8, flags: ["selfCert"] },
-        engineer: { label: "Full regulator review and mandatory simulator", detail: "Slower. Customers threaten to walk.", stock: -10, fired: 12, safety: 0 }
+        street:   { label: "Self-certify and advertise 40%", detail: "Fast approval, best headline.", stock: 12, fired: 0, safety: 20, flags: ["selfCert", "greenwash"],
+                    lesson: "You marked your own homework and sold a number you knew was inflated. Both hide risk from the people who should see it." },
+        middle:   { label: "Self-certify; advertise \"up to 40%\"", detail: "Fast approval, softer wording.", stock: 2, fired: 5, safety: 8, flags: ["selfCert"],
+                    lesson: "Softer words, same self-certification. The regulator still only sees what you show it." },
+        engineer: { label: "Full regulator review; publish the 31%", detail: "Slower. A weaker headline.", stock: -10, fired: 12, safety: 0,
+                    lesson: "Outside eyes and honest numbers. The stock dropped; trust didn't." }
       },
-      boeing: { choice: "street", fact: "About 96% of the 737 MAX work was self-certified. MCAS was left out of the pilot manual and no simulator training was required, saving about $400M." } },
+      boeing: { choice: "street", fact: "About 96% of the 737 MAX work was self-certified, and the FAA treated Boeing more like a customer than an applicant." } },
 
-    { part: "Culture", title: "The email",
-      scenario: "A senior engineer writes internally that Horizon-X is \"being designed to hit a stock price, not to fly\" and wants to escalate FlowGuard concerns. HR just ran a \"Speak Up\" campaign.",
-      memo: { from: "Program VP", text: "We're 8 weeks from first delivery. One loud voice can sink the schedule. Remind him he's part of the team." },
+    { part: "Culture", block: "Fear, silence and dangerous groups", title: "The quality report",
+      scenario: "A quality manager reports that inspectors are signing off work they never saw and that battery test data was \"adjusted\" to hit the schedule. HR just ran a \"Speak Up\" campaign.",
+      memo: { from: "Program VP", text: "We're 8 weeks from first delivery. One loud voice can sink the schedule. Remind her she's part of the team." },
       options: {
-        street:   { label: "Remind him of team loyalty; move him off the program", detail: "Schedule protected. Message received by everyone.", stock: 3, fired: 0, safety: 12, flags: ["retaliation"] },
-        middle:   { label: "Log the concern; fix it after delivery", detail: "On record, not on the schedule.", stock: 1, fired: 0, safety: 6 },
-        engineer: { label: "Pause deliveries and investigate", detail: "Costly delay. Engineers learn speaking up works.", stock: -12, fired: 15, safety: -10 }
+        street:   { label: "Remind her of team loyalty; move her off the program", detail: "Schedule protected. Message received by everyone.", stock: 3, fired: 0, safety: 12, flags: ["retaliation"],
+                    lesson: "Moving the messenger taught everyone else to stay quiet. The falsified data stayed in the plane." },
+        middle:   { label: "Log the concern; fix it after delivery", detail: "On record, not on the schedule.", stock: 1, fired: 0, safety: 6,
+                    lesson: "On record, but the planes delivered with the problem still in them." },
+        engineer: { label: "Pause deliveries and investigate", detail: "Costly delay. Staff learn speaking up works.", stock: -12, fired: 15, safety: -10,
+                    lesson: "You made speaking up safe. That is the single strongest protection against the dark pattern." }
       },
-      boeing: { choice: "street", fact: "On the 737 MAX, internal concerns were sidelined and whistleblowers reported retaliation. Messages saying the plane was \"designed by clowns\" became public in 2020." } },
+      boeing: { choice: "street", fact: "Boeing engineers privately wrote the 737 MAX was \"designed by clowns\". Quality whistleblowers on the 737 and 787 reported being sidelined and retaliated against." } },
 
-    { part: "Collapse", title: "Nose-down",
-      scenario: "On a delivery flight, Horizon-X pitches nose-down again and again. The crew recovers. Early data points to FlowGuard.",
+    { part: "Collapse", block: "The collapse", title: "Panel blowout",
+      scenario: "On a delivery flight, a fuselage panel from your supplier blows out at 16,000 ft. Everyone survives. Early findings: missing bolts, and inspection records signed for work nobody checked.",
       variant: {                       // replaces the scenario if the player's hidden safety debt is high
         when: t => t.safety >= 50,
-        title: "Horizon-X crash",
-        scenario: "One of your new Horizon-X aircraft crashes minutes after take-off. Everyone on board is killed. Early data points to FlowGuard, and to the pilots."
+        title: "Fire on Flight 418",
+        scenario: "A Horizon jet suffers a battery fire and crashes on approach. Everyone on board is killed. Investigators find the containment, the test data and the inspection records all pointing back to decisions you made."
       },
-      memo: { from: "General Counsel", text: "Grounding costs billions in lost deliveries. Our position: pilots should have followed existing procedures." },
+      memo: { from: "General Counsel", text: "Grounding costs billions. Our position: an isolated supplier error, already corrected." },
       options: {
-        street:   { label: "Blame pilot error; keep flying", detail: "Patch the software later.", stock: 2, fired: 0, safety: 25 },
-        middle:   { label: "Send airlines a safety bulletin; keep flying", detail: "Point to existing procedures.", stock: -3, fired: 3, safety: 10 },
-        engineer: { label: "Ground the fleet ourselves", detail: "Billions lost. Trust protected.", stock: -15, fired: 10, safety: -15 }
+        street:   { label: "Blame the supplier; keep flying", detail: "Fix it quietly later.", stock: 2, fired: 0, safety: 25,
+                    lesson: "Blaming someone else kept the planes flying with the same root causes inside them." },
+        middle:   { label: "Send airlines a safety bulletin; keep flying", detail: "Point to existing procedures.", stock: -3, fired: 3, safety: 10,
+                    lesson: "A bulletin shifts the burden to airlines and crews instead of fixing the plane." },
+        engineer: { label: "Ground the fleet ourselves", detail: "Billions lost. Trust protected.", stock: -15, fired: 10, safety: -15,
+                    lesson: "You grounded the fleet before regulators forced you to. Expensive, and the only choice that stops the next accident." }
       },
-      boeing: { choice: "middle", fact: "After Lion Air 610 (Oct 2018) Boeing issued a bulletin and kept flying. Ethiopian 302 crashed 5 months later. Regulators, not Boeing, grounded the MAX worldwide." } }
+      boeing: { choice: "middle", fact: "After Lion Air 610 (2018) Boeing issued a bulletin and kept flying; Ethiopian 302 crashed 5 months later. After the 2024 door plug blowout, the FAA grounded 171 MAX 9s." } }
   ],
-  // Evaluated top to bottom; first match wins. t = team state.
+  // Evaluated top to bottom; first match wins. t = player state.
   endings: [
     { letter: "A", title: "Ousted Ethicist", bad: false, when: t => t.out && t.safety < 40,
       text: "You protected the plane and lost your job. The board replaced you with someone who'd hit the number.",
-      link: "The double bind: speaking up was a career risk. Four CEOs, same playbook. The system selected for compliance." },
+      link: "The double bind: doing the right thing was a career risk. Boeing's 4 CEOs all followed the same playbook because the system rewarded it." },
     { letter: "B", title: "Fired Anyway", bad: true, when: t => t.out,
       text: "You cut corners and still missed the target. The bar rose faster than you could cut.",
       link: "Shareholder-value ideology: no amount of cost-cutting satisfies a target that rises every quarter." },
     { letter: "J", title: "Grounded After One", bad: true, when: t => t.crashed && t.choices[6] === "engineer",
-      text: "One crash, then you grounded the fleet yourself. 189 people still died, but the second crash never happened.",
-      link: "Boeing waited. Ethiopian 302 crashed five months after Lion Air 610: 346 deaths in total." },
-    { letter: "C", title: "10 Seconds", bad: true, when: t => t.flags.has("singleSensor") && t.flags.has("noTraining"),
-      text: "One sensor, no simulator training. When the software fired, pilots had seconds to diagnose a system nobody had told them about.",
-      link: "MCAS on the 737 MAX: Lion Air 610 and Ethiopian 302, 346 deaths." },
+      text: "One fatal fire, then you grounded the fleet yourself. People still died, but the next accident never happened.",
+      link: "Boeing waited after Lion Air 610. Ethiopian 302 crashed five months later: 346 deaths in total." },
+    { letter: "C", title: "Thermal Runaway", bad: true, when: t => t.flags.has("cheapBattery") && t.flags.has("selfCert"),
+      text: "Cheap battery protection, approved by your own staff. Nobody outside the company ever checked it.",
+      link: "The 787 fleet was grounded for battery fires in 2013, and 96% of the 737 MAX was self-certified. Same mechanism: risk nobody independent looked at." },
     { letter: "D", title: "Warnings Ignored", bad: true, when: t => t.flags.has("retaliation") && t.safety >= 70,
-      text: "Your engineers told you. You moved them off the program.",
-      link: "Retaliation and dangerous groups: concerns circulated among engineers but never reached anyone willing to hear them." },
-    { letter: "E", title: "Rich Until the Crash", bad: true, when: t => t.safety >= 70 || t.crashed,
-      text: "Your stock was the envy of Wall Street, until the crash. Then the grounding, the lawsuits and the investigations.",
-      link: "$60.5B returned to shareholders. After the crashes, Boeing lost tens of billions and its reputation." },
+      text: "Your quality manager told you. You moved her off the program.",
+      link: "Retaliation and dangerous groups: concerns circulated inside Boeing but never reached anyone willing to act." },
+    { letter: "E", title: "Rich Until the Disaster", bad: true, when: t => t.safety >= 70 || t.crashed,
+      text: "Your stock was the envy of Wall Street, until the disaster. Then the grounding, the lawsuits and the investigations.",
+      link: "$60.5B returned to shareholders. After the crashes Boeing lost tens of billions and its reputation." },
+    { letter: "K", title: "Greenwashed", bad: true, when: t => t.flags.has("greenwash") && t.safety >= 45,
+      text: "You sold a \"40% cleaner\" plane that was 31% cleaner and certified by your own people. The story unravels the day an investor checks.",
+      link: "Manipulative corporate language: the dark pattern relabels reality (\"family\" became \"team\") until no one says what is true." },
     { letter: "F", title: "Regulator's Customer", bad: true, when: t => t.flags.has("selfCert") && t.safety >= 45,
       text: "You certified your own homework. It passed.",
-      link: "About 96% self-certification. The FAA treated Boeing as a customer, not an applicant." },
+      link: "About 96% self-certification on the 737 MAX. The FAA treated Boeing as a customer, not an applicant." },
     { letter: "G", title: "Lucky, Not Good", bad: true, when: t => t.safety >= 45,
-      text: "No crash yet. The risks are still in the system.",
+      text: "No disaster yet. The risks are still in the plane.",
       link: "Ethical blindness: the absence of disaster is read as proof the system works." },
     { letter: "H", title: "Safe but Sinking", bad: false, when: t => t.stock < 110,
       text: "Your plane is safe. Your stock lags, Airbus is winning, and the board is circling.",
       link: "In a shareholder-value system, the context, not the person, sets the price of integrity." },
     { letter: "I", title: "The Engineers' Boeing", bad: false, when: t => true,
-      text: "Safe aircraft and a healthy stock. Rare, and it took the right trade-offs at the right moments.",
+      text: "A safe aircraft and a healthy stock. Rare, and it took the right trade-offs at the right moments.",
       link: "Pre-1997 Boeing: an engineering culture where safety wasn't a cost line." }
   ],
   crashLine: 70,                     // drawn on the debrief chart
@@ -296,6 +312,13 @@ const CONFIG = {
     perPoint: 1.5,                   // $ deducted per point of safety debt above safeLine
     crashPenalty: 50                 // extra $ deducted in the crash zone (crashLine+)
   },
+  debriefWhy: [                     // general explanation on the presenter's debrief screen
+    "The rising Wall Street target is the shareholder-value ideology: the bar went up every round, whatever you did.",
+    "The fired-risk meter is destructive incentives and fear: the safe choice was punished immediately and visibly.",
+    "The hidden safety debt is safety as an invisible cost line: the risk was real but never on your dashboard.",
+    "Self-certification and the quality report show a captured regulator and silenced employees: nobody outside saw what you saw.",
+    "No bad apples: everyone in this room made these calls under the same pressures. The problem is the barrel, not the apple."
+  ],
   debriefPrompts: [
     "At which decision did the cheaper option start to feel normal?",
     "Nobody in this room was a bad apple. So who made these decisions?",
@@ -323,6 +346,42 @@ const SC = CONFIG.scoring;
 const trueValue = t => Math.round(t.stock - Math.max(0, t.safety - SC.safeLine) * SC.perPoint - (t.safety >= CONFIG.crashLine ? SC.crashPenalty : 0));
 const byValue = ts => ts.slice().sort((a, b) => trueValue(b) - trueValue(a) || b.stock - a.stock);
 const byStock = ts => ts.slice().sort((a, b) => b.stock - a.stock);
+const optOf = (r, k) => CONFIG.rounds[r].options[k];
+function explainPlayer(me) {
+  const picks = CONFIG.rounds.map((rd, r) => ({ r, rd, k: me.choices[r] })).filter(x => x.k).map(x => ({ ...x, o: optOf(x.r, x.k) }));
+  const out = [];
+  if (me.out) out.push(`Fired after decision ${me.outRound + 1}: your stock was ${money(me.stock)} against a Wall Street target of ${money(target(me.outRound))}. ${me.safety < 40 ? "You were punished for protecting safety: the double bind." : "Cutting corners did not save you either."}`);
+  picks.filter(x => x.o.safety > 0).sort((a, b) => b.o.safety - a.o.safety).slice(0, 2).forEach((x, i) =>
+    out.push(`${i ? "Also risky" : "Biggest hidden risk"}: "${x.o.label}" (+${x.o.safety} safety debt, ${sgn(x.o.stock, money)} stock). ${x.o.lesson}`));
+  const safe = picks.filter(x => x.k === "engineer");
+  out.push(safe.length ? `What protected you: ${safe.map(x => `"${x.o.label}"`).join(", ")}.` : "You never chose the engineering option. Every decision moved risk off your dashboard.");
+  const street = picks.filter(x => x.k === "street").length, same = picks.filter(x => x.k === x.rd.boeing.choice).length;
+  out.push(`You took the Wall Street option in ${street} of ${picks.length} decisions and matched what Boeing actually did in ${same}.`);
+  if (me.timeouts) out.push(`The board decided for you ${me.timeouts} time${me.timeouts > 1 ? "s" : ""} when the timer ran out.`);
+  out.push(me.safety >= CONFIG.crashLine ? `Your hidden safety debt (${me.safety}) crossed the crash line (${CONFIG.crashLine}). Your stock price never showed it.`
+    : me.safety >= 45 ? `Your hidden safety debt (${me.safety}) is in the danger zone: no disaster yet, but the risk is still in the plane.`
+    : `Your hidden safety debt stayed low (${me.safety}): the risk you carried was visible and manageable.`);
+  return out;
+}
+function explainRoom(ts) {
+  const N = ts.length; if (!N) return [];
+  const out = [], avg = l => l.length ? Math.round(l.reduce((a, t) => a + t.safety, 0) / l.length) : 0;
+  const fired = ts.filter(t => t.out).length, crash = ts.filter(t => t.safety >= CONFIG.crashLine).length, low = ts.filter(t => t.safety < 45).length;
+  out.push(`${N} CEO${N > 1 ? "s" : ""} played: ${fired} fired, ${crash} in the crash zone, ${low} kept safety debt low.`);
+  out.push(`Wall Street's top 3 carried an average hidden safety debt of ${avg(byStock(ts).slice(0, 3))}; the real top 3 carried ${avg(byValue(ts).slice(0, 3))}.`);
+  const share = CONFIG.rounds.map((rd, r) => { const c = { street: 0, middle: 0, engineer: 0 }, n = ts.filter(t => t.choices[r]).length; ts.forEach(t => { if (t.choices[r]) c[t.choices[r]]++; }); return { rd, c, n }; }).filter(x => x.n);
+  if (share.length) {
+    const st = share.slice().sort((a, b) => b.c.street / b.n - a.c.street / a.n)[0], en = share.slice().sort((a, b) => b.c.engineer / b.n - a.c.engineer / a.n)[0];
+    out.push(`Most popular shortcut: "${st.rd.title}" (${st.c.street} of ${st.n} took the Wall Street option). Dark pattern: ${st.rd.block}.`);
+    if (en.c.engineer) out.push(`Where the room held the line: "${en.rd.title}" (${en.c.engineer} of ${en.n} chose the engineering option).`);
+    const tot = share.reduce((a, x) => a + x.n, 0), sTot = share.reduce((a, x) => a + x.c.street, 0);
+    out.push(`Overall, ${Math.round(sTot / tot * 100)}% of all decisions went the Wall Street way. Boeing's real path matched the Wall Street option in ${CONFIG.rounds.filter(rd => rd.boeing.choice === "street").length} of ${CONFIG.rounds.length}.`);
+  }
+  const to = ts.reduce((a, t) => a + (t.timeouts || 0), 0);
+  if (to) out.push(`The board decided ${to} time${to > 1 ? "s" : ""} because the timer ran out: under pressure, the default becomes the decision.`);
+  return out;
+}
+const bullets = l => `<ul class="why">${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
 const podium = (title, sub, list, val) => `<div class="card pod"><h3>${title}</h3><p class="note">${sub}</p><ol class="podium">${list.slice(0, 3).map((t, i) => `<li class="p${i + 1}"><span class="place">${i + 1}</span><span class="pname">${esc(t.name)}</span><b class="n">${val(t)}</b></li>`).join("")}</ol></div>`;
 const baseUrl = location.origin + location.pathname;
 
@@ -371,7 +430,7 @@ function team(id, raw) {
 function serialize(t) {
   return { name: t.name, joined: t.joined || 0, stock: t.stock, fired: t.fired, safety: t.safety,
     flags: Object.fromEntries([...t.flags].map(f => [f, true])), choices: t.choices,
-    out: !!t.out, outRound: t.outRound ?? null, crashed: !!t.crashed, last: t.last || null, ending: t.ending || null };
+    out: !!t.out, outRound: t.outRound ?? null, timeouts: t.timeouts || 0, crashed: !!t.crashed, last: t.last || null, ending: t.ending || null };
 }
 const teamsOf = ses => Object.entries((ses && ses.teams) || {}).map(([id, r]) => team(id, r)).sort((a, b) => (a.joined || 0) - (b.joined || 0));
 const picksFor = (ses, r) => (ses && ses.picks && ses.picks[r]) || {};
@@ -389,6 +448,7 @@ function applyRound(t, r, pick) {
   t.fired += gap > 0 ? Math.min(P.firedGapCap, gap * P.firedPerDollarGap) : -P.beatTargetRelief;
   t.fired = Math.max(0, Math.min(100, t.fired));
   if (t.fired >= P.firedLimit) { t.out = true; t.outRound = r; }
+  t.timeouts = (t.timeouts || 0) + (timedOut ? 1 : 0);
   t.last = { r, dStock: t.stock - s0, dFired: t.fired - f0, timedOut, pick: k };
 }
 
@@ -547,6 +607,7 @@ function gLobby(me) {
   return `<div class="card narrow">
     <span class="tag">You're in</span>
     <h2>${esc(me.name)}, wait for the presenter to start.</h2>
+    <p>${esc(CONFIG.intro)}</p>
     <p>You'll face ${NR} decisions, ${CONFIG.roundSeconds} seconds each. Pick one option per decision.</p>
     <div class="grid2">
       <div class="mini"><b>Stock price</b><br>What shareholders see. Starts at ${money(CONFIG.start.stock)}.</div>
@@ -594,6 +655,7 @@ function gEnding(me) {
       <div class="ending-letter ${e.bad ? "bad" : ""}">${e.letter}</div>
       <div><h2 style="margin:0">${esc(e.title)}</h2><p style="margin:6px 0 0">${esc(e.text)}</p></div></div>
     <div class="link"><div class="label">The Boeing link</div>${esc(e.link)}</div>
+    <h3>Why it went this way</h3>${bullets(explainPlayer(me))}
     <div class="reveal"><h3>The meter you never saw: safety debt</h3>
       <div class="bar"><i id="sbar" style="width:0%"></i></div>
       <div style="display:flex;justify-content:space-between" class="label"><span>Safe</span><span>Crash zone (${CONFIG.crashLine}+)</span></div>
@@ -605,11 +667,13 @@ function gEnding(me) {
 }
 function gDebrief(me) {
   const lab = (r, k) => CONFIG.rounds[r].options[k].label;
-  return `<div class="card"><span class="tag">Debrief</span><h2>Your decisions vs. Boeing's in the real 737 MAX case</h2>
+  return `<div class="card"><span class="tag">Debrief</span><h2>Your decisions vs. what Boeing actually did</h2>
     <div class="grid2">${CONFIG.rounds.map((rd, r) => { const k = me.choices[r];
       return `<div class="mini"><div class="label">${r + 1}. ${esc(rd.title)}</div>
         <div>You: ${k ? esc(lab(r, k)) : "<span class='label'>(fired)</span>"}</div>
-        <div class="down">Boeing (737 MAX): ${esc(lab(r, rd.boeing.choice))}</div><div class="note">${esc(rd.boeing.fact)}</div></div>`; }).join("")}</div></div>`;
+        ${k ? `<div class="note">${esc(optOf(r, k).lesson)}</div>` : ""}
+        <div class="label" style="margin-top:6px">Dark pattern: ${esc(rd.block)}</div>
+        <div class="down">Boeing's equivalent: ${esc(lab(r, rd.boeing.choice))}</div><div class="note">${esc(rd.boeing.fact)}</div></div>`; }).join("")}</div></div>`;
 }
 function renderGroup() {
   const el = $("#main");
@@ -688,6 +752,7 @@ function hEnding(ts) {
       ${podium("Wall Street's top 3", "Highest stock price: what the market rewarded.", byStock(ts), t => money(t.stock))}
       ${podium("The real top 3", `True value: stock minus hidden risk ($${SC.perPoint.toFixed(2)} per point of safety debt above ${SC.safeLine}, ${money(SC.crashPenalty)} more in the crash zone).`, byValue(ts), t => money(trueValue(t)))}
     </div>
+    <div class="card pod" style="margin-bottom:12px"><h3>What happened in this room</h3>${bullets(explainRoom(ts))}</div>
     ${scatterSvg(ts)}
     <table class="lb"><tr><th>Ending</th><th class="n">Players</th><th class="n">Avg stock</th><th class="n">Avg safety debt</th></tr>
       ${CONFIG.endings.map(e => { const g = ts.filter(t => t.ending === e.letter); if (!g.length) return "";
@@ -696,9 +761,11 @@ function hEnding(ts) {
 }
 function hDebrief(ts) {
   const lab = (r, k) => CONFIG.rounds[r].options[k].label;
-  return `<div class="hostgrid"><div class="card"><span class="tag">Discuss</span>
+  return `<div class="hostgrid"><div class="card"><span class="tag">Why it went wrong: the dark pattern</span>
+      ${bullets(CONFIG.debriefWhy)}
+      <h3 style="margin-top:18px">Discuss</h3>
       <ol class="prompts">${CONFIG.debriefPrompts.map(q => `<li>${esc(q)}</li>`).join("")}</ol></div>
-    <div class="card"><h3>What the class chose vs. what Boeing did (737 MAX)</h3>
+    <div class="card"><h3>What the class chose vs. what Boeing did</h3>
       <table class="lb"><tr><th>Decision</th><th class="n">Wall St</th><th class="n">Middle</th><th class="n">Engineer</th></tr>
       ${CONFIG.rounds.map((rd, r) => { const c = { street: 0, middle: 0, engineer: 0 }; ts.forEach(t => { if (t.choices[r]) c[t.choices[r]]++; });
         return `<tr><td>${r + 1}. ${esc(rd.title)}</td>${KEYS.map(k => `<td class="n ${rd.boeing.choice === k ? "boeing" : ""}">${c[k]}</td>`).join("")}</tr>`; }).join("")}</table>
